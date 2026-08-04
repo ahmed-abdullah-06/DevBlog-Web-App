@@ -8,16 +8,39 @@ async function connectDatabase() {
     await prisma.$connect();
 
     const databaseUrl = process.env.DATABASE_URL || "";
-    const host = databaseUrl.match(/@([^:/]+)(?::\d+)?\//)?.[1] || "unknown";
-    const databaseName = databaseUrl.match(/\/([a-zA-Z0-9_]+)(?:\?|$)/)?.[1] || "unknown";
+    let host = "unknown";
+    let databaseName = "unknown";
+
+    try {
+      const parsedUrl = new URL(databaseUrl);
+      host = parsedUrl.hostname;
+      databaseName = parsedUrl.pathname.replace(/^\/+/, "") || "unknown";
+    } catch (error) {
+      // Keep the default fallback values if the URL format is invalid.
+    }
 
     console.log(`Database connected successfully to ${host}/${databaseName}`);
+    return prisma;
   } catch (error) {
     console.error("Database connection failed:", error.message);
-    process.exit(1);
+    throw error;
   }
 }
 
-connectDatabase();
+async function disconnectDatabase() {
+  await prisma.$disconnect();
+}
+
+process.on("SIGINT", async () => {
+  await disconnectDatabase();
+  process.exit(0);
+});
+
+process.on("SIGTERM", async () => {
+  await disconnectDatabase();
+  process.exit(0);
+});
 
 module.exports = prisma;
+module.exports.connectDatabase = connectDatabase;
+module.exports.disconnectDatabase = disconnectDatabase;
