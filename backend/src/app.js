@@ -1,22 +1,22 @@
 // Main Express application setup
-// Routes get added here in later cards (auth, posts)
-
 const express = require("express");
 const cors = require("cors");
+const authRoutes = require("./routes/authRoutes");
+const postRoutes = require("./routes/postRoutes");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
-// Middleware — runs on every request
 app.use(cors());
 app.use(express.json());
 
-// Health check route — confirms server is running
 app.get("/", (req, res) => {
   res.json({ message: "DevBlog API is running" });
 });
 
-// Routes will be added here in Card 2 (auth) and Card 3 (posts):
-// app.use("/api/auth", require("./routes/authRoutes"));
-// app.use("/api/posts", require("./routes/postRoutes"));
+app.use("/api/auth", authRoutes);
+app.use("/api/posts", postRoutes);
+
+app.use(errorHandler);
 
 module.exports = app;
