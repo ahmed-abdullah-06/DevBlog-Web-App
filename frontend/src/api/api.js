@@ -1,4 +1,5 @@
 // Central place for all backend API calls
+// this file is for frontend to call backend APIs, and it will be used in the frontend components
 
 import axios from "axios";
 
