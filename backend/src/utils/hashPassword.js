@@ -1,12 +1,17 @@
+// Helper functions for hashing and comparing passwords using bcrypt
+
 const bcrypt = require("bcrypt");
 
-async function hashPassword(password) {
-  const salt = await bcrypt.genSalt(10);
-  return bcrypt.hash(password, salt);
+const SALT_ROUNDS = 10;
+
+// Turns a plain password into a secure hash before saving to DB
+async function hashPassword(plainPassword) {
+  return await bcrypt.hash(plainPassword, SALT_ROUNDS);
 }
 
-async function comparePassword(password, hash) {
-  return bcrypt.compare(password, hash);
+// Compares a plain password (login attempt) against the stored hash
+async function comparePassword(plainPassword, hashedPassword) {
+  return await bcrypt.compare(plainPassword, hashedPassword);
 }
 
 module.exports = { hashPassword, comparePassword };
