@@ -1,19 +1,21 @@
-// Provides login state (user + token) to the entire app
+﻿// Provides login state (user + token) to the entire app
 // Any component can access this via useAuth()
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { useState } from "react";
+import { AuthContext } from "./authContext";
 
-const AuthContext = createContext();
+function getInitialUser() {
+  const savedUser = localStorage.getItem("user");
+  return savedUser ? JSON.parse(savedUser) : null;
+}
+
+function getInitialToken() {
+  return localStorage.getItem("token") || null;
+}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem("token") || null);
-
-  // On app load, restore user info if a token exists
-  useEffect(() => {
-    const savedUser = localStorage.getItem("user");
-    if (savedUser) setUser(JSON.parse(savedUser));
-  }, []);
+  const [user, setUser] = useState(getInitialUser);
+  const [token, setToken] = useState(getInitialToken);
 
   function login(userData, jwtToken) {
     setUser(userData);
@@ -34,8 +36,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }
