@@ -1,10 +1,10 @@
-const prisma = require("../config/db");
+﻿const { Post, User } = require("../models");
 
 exports.getPosts = async (req, res, next) => {
   try {
-    const posts = await prisma.post.findMany({
-      include: { author: { select: { id: true, name: true, email: true } } },
-      orderBy: { createdAt: "desc" }
+    const posts = await Post.findAll({
+      include: [{ model: User, as: "author", attributes: ["id", "name", "email"] }],
+      order: [["createdAt", "DESC"]],
     });
     res.json(posts);
   } catch (error) {
@@ -14,9 +14,8 @@ exports.getPosts = async (req, res, next) => {
 
 exports.getPostById = async (req, res, next) => {
   try {
-    const post = await prisma.post.findUnique({
-      where: { id: Number(req.params.id) },
-      include: { author: { select: { id: true, name: true, email: true } } }
+    const post = await Post.findByPk(Number(req.params.id), {
+      include: [{ model: User, as: "author", attributes: ["id", "name", "email"] }],
     });
 
     if (!post) {
@@ -37,16 +36,17 @@ exports.createPost = async (req, res, next) => {
       return res.status(400).json({ message: "Title and content are required" });
     }
 
-    const post = await prisma.post.create({
-      data: {
-        title,
-        content,
-        authorId: req.user.id
-      },
-      include: { author: { select: { id: true, name: true, email: true } } }
+    const post = await Post.create({
+      title,
+      content,
+      authorId: req.userId,
     });
 
-    res.status(201).json(post);
+    const loadedPost = await Post.findByPk(post.id, {
+      include: [{ model: User, as: "author", attributes: ["id", "name", "email"] }],
+    });
+
+    res.status(201).json(loadedPost);
   } catch (error) {
     next(error);
   }
@@ -57,22 +57,22 @@ exports.updatePost = async (req, res, next) => {
     const postId = Number(req.params.id);
     const { title, content } = req.body;
 
-    const existingPost = await prisma.post.findUnique({ where: { id: postId } });
+    const existingPost = await Post.findByPk(postId);
     if (!existingPost) {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    if (existingPost.authorId !== req.user.id) {
+    if (existingPost.authorId !== req.userId) {
       return res.status(403).json({ message: "You can only edit your own posts" });
     }
 
-    const post = await prisma.post.update({
-      where: { id: postId },
-      data: { title, content },
-      include: { author: { select: { id: true, name: true, email: true } } }
+    await existingPost.update({ title, content });
+
+    const updatedPost = await Post.findByPk(postId, {
+      include: [{ model: User, as: "author", attributes: ["id", "name", "email"] }],
     });
 
-    res.json(post);
+    res.json(updatedPost);
   } catch (error) {
     next(error);
   }
@@ -81,17 +81,17 @@ exports.updatePost = async (req, res, next) => {
 exports.deletePost = async (req, res, next) => {
   try {
     const postId = Number(req.params.id);
-    const existingPost = await prisma.post.findUnique({ where: { id: postId } });
+    const existingPost = await Post.findByPk(postId);
 
     if (!existingPost) {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    if (existingPost.authorId !== req.user.id) {
+    if (existingPost.authorId !== req.userId) {
       return res.status(403).json({ message: "You can only delete your own posts" });
     }
 
-    await prisma.post.delete({ where: { id: postId } });
+    await existingPost.destroy();
     res.json({ message: "Post deleted successfully" });
   } catch (error) {
     next(error);

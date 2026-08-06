@@ -1,11 +1,16 @@
-// Prisma client — single shared connection used across the app
-const { PrismaClient } = require("@prisma/client");
-
-const prisma = new PrismaClient();
+﻿const { sequelize } = require("../models");
 
 async function connectDatabase() {
   try {
-    await prisma.$connect();
+    await sequelize.authenticate();
+
+    // In production rely on migrations. Allow optional sync during development
+    // by setting `SEQUELIZE_SYNC=true` in your environment (for quick local
+    // development only). Avoid `sync()` in production to prevent data loss.
+    if (process.env.SEQUELIZE_SYNC === "true") {
+      console.warn("SEQUELIZE_SYNC is enabled — running sequelize.sync() (development only)");
+      await sequelize.sync();
+    }
 
     const databaseUrl = process.env.DATABASE_URL || "";
     let host = "unknown";
@@ -20,7 +25,7 @@ async function connectDatabase() {
     }
 
     console.log(`Database connected successfully to ${host}/${databaseName}`);
-    return prisma;
+    return sequelize;
   } catch (error) {
     console.error("Database connection failed:", error.message);
     throw error;
@@ -28,7 +33,7 @@ async function connectDatabase() {
 }
 
 async function disconnectDatabase() {
-  await prisma.$disconnect();
+  await sequelize.close();
 }
 
 process.on("SIGINT", async () => {
@@ -41,6 +46,7 @@ process.on("SIGTERM", async () => {
   process.exit(0);
 });
 
-module.exports = prisma;
-module.exports.connectDatabase = connectDatabase;
-module.exports.disconnectDatabase = disconnectDatabase;
+module.exports = {
+  connectDatabase,
+  disconnectDatabase,
+};

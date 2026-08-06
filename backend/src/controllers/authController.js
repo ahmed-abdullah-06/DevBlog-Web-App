@@ -1,7 +1,7 @@
 // Handles signup and login business logic
 
 const jwt = require("jsonwebtoken");
-const prisma = require("../config/db");
+const { User } = require("../models");
 const { hashPassword, comparePassword } = require("../utils/hashPassword");
 
 // POST /api/auth/signup
@@ -18,7 +18,7 @@ async function signup(req, res) {
     }
 
     // Check if email is already taken
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await User.findOne({ where: { email } });
     if (existingUser) {
       return res.status(409).json({ error: "Email is already registered" });
     }
@@ -26,9 +26,7 @@ async function signup(req, res) {
     // Hash password before saving — never store plain text
     const hashedPassword = await hashPassword(password);
 
-    const user = await prisma.user.create({
-      data: { name, email, password: hashedPassword },
-    });
+    const user = await User.create({ name, email, password: hashedPassword });
 
     // Generate a token so the user is logged in immediately after signup
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
@@ -54,7 +52,7 @@ async function login(req, res) {
       return res.status(400).json({ error: "Email and password are required" });
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await User.findOne({ where: { email } });
     if (!user) {
       return res.status(401).json({ error: "Invalid email or password" });
     }
