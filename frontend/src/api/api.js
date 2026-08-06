@@ -15,4 +15,13 @@ export function login(email, password) {
   return api.post("/api/auth/login", { email, password });
 }
 
+export function createPost(title, content, token) {
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  return api.post("/api/posts", { title, content }, { headers });
+}
+
+export function getPost(id) {
+  return api.get(`/api/posts/${id}`);
+}
+
 export default api;

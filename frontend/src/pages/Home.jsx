@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/api";
+import PostCard from "../components/PostCard";
 
 export default function Home() {
   const [posts, setPosts] = useState([]);
@@ -24,16 +25,16 @@ export default function Home() {
     <section>
       <h1>Welcome to DevBlog</h1>
       <p>Browse posts from the backend API.</p>
-      {loading ? <p>Loading posts...</p> : posts.length === 0 ? <p>No posts yet.</p> : (
-        <ul>
+      {loading ? (
+        <p>Loading posts...</p>
+      ) : posts.length === 0 ? (
+        <p>No posts yet.</p>
+      ) : (
+        <div className="posts-list">
           {posts.map((post) => (
-            <li key={post.id}>
-              <strong>{post.title}</strong>
-              <p>{post.content}</p>
-              <small>By {post.author?.name || "Unknown"}</small>
-            </li>
+            <PostCard key={post.id} post={post} />
           ))}
-        </ul>
+        </div>
       )}
     </section>
   );
