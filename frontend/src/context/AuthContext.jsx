@@ -1,8 +1,5 @@
-﻿// Provides login state (user + token) to the entire app
-// Any component can access this via useAuth()
-
-import { useState } from "react";
-import { AuthContext } from "./authContext";
+﻿import { useState } from "react";
+import { AuthContext } from "./AuthContext";
 
 function getInitialUser() {
   const savedUser = localStorage.getItem("user");

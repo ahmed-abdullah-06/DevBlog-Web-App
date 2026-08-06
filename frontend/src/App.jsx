@@ -1,5 +1,5 @@
 import './App.css'
-import { AuthProvider } from './context/AuthContext'
+import { AuthProvider } from './context/AuthContext.jsx'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import CreatePost from './pages/CreatePost'
